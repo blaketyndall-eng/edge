@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080710">
+<title>Edge · Tail Risk Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080710; --s1:#0d0c16; --s2:#12111e; --s3:#181626;
+  --card:#0f0e1a; --card2:#141228;
+  --border:#1e1c30; --border2:#2a2742; --sep:rgba(255,255,255,.04);
+  --t0:#f0eeff; --t1:#c4bde8; --t2:#7e789f; --t3:#3d3960;
+  --accent:#6e57f8; --acdim:rgba(110,87,248,.1); --acglow:rgba(110,87,248,.25);
+  --pos:#2de08a; --neg:#f04f6a; --warn:#f5a623;
+  --sky:#5ba4f5; --lilac:#c084fc; --teal:#2dd4bf;
+  --G:#22c55e; --Gbg:rgba(34,197,94,.08); --Gbdr:rgba(34,197,94,.22); --Gglow:rgba(34,197,94,.3);
+  --B:#d4a96a; --Bbg:rgba(212,169,106,.08); --Bbdr:rgba(212,169,106,.22);
+  --V:#a855f7; --Vbg:rgba(168,85,247,.08); --Vbdr:rgba(168,85,247,.22); --Vglow:rgba(168,85,247,.25);
+  --r:8px; --r-sm:5px; --r-lg:12px; --tap:44px; --sw:228px;
+  --sans:'Syne',system-ui,sans-serif; --mono:'IBM Plex Mono','Menlo',monospace;
+  --serif:'Fraunces',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--t0);font-family:var(--sans);font-size:13px;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 40% at 50% -5%,rgba(110,87,248,.06) 0%,transparent 70%)}
+.z1{position:relative;z-index:1}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+button{font-family:var(--sans);cursor:pointer}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(400%)}}
+@keyframes fin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes tglow{0%,100%{box-shadow:0 0 0 0 var(--Gglow)}60%{box-shadow:0 0 14px 3px rgba(34,197,94,.1)}}
+@keyframes vglow{0%,100%{box-shadow:0 0 0 0 var(--Vglow)}60%{box-shadow:0 0 14px 3px rgba(168,85,247,.1)}}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:300;height:54px;
+  background:rgba(8,7,16,.93);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.logo{display:flex;align-items:baseline;gap:2px;flex-shrink:0;user-select:none}
+.lw{font-family:var(--sans);font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--t0)}
+.la{font-family:var(--serif);font-style:italic;font-weight:300;font-size:20px;color:var(--accent)}
+.lt{font-size:8px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);
+  margin-left:10px;padding-left:10px;border-left:1px solid var(--border2);display:none}
+@media(min-width:520px){.lt{display:block}}
+.hmet{display:flex;flex:1;justify-content:center;overflow:hidden}
+.hm{padding:0 13px;text-align:center;flex-shrink:0;border-right:1px solid var(--border)}
+.hm:last-child{border:none}
+.hm-v{font-size:14px;font-weight:800;line-height:1;letter-spacing:-.01em}
+.hm-l{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-top:3px}
+.hm.xh{display:none}
+@media(min-width:430px){.hm.xh{display:block}}
+.htiers{display:flex;gap:5px;flex-shrink:0}
+@media(max-width:639px){.htiers{display:none}}
+.ht{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;
+  font-size:10px;font-weight:800;border:1px solid}
+.ht.G{color:var(--G);border-color:var(--Gbdr);background:var(--Gbg)}
+.ht.B{color:var(--B);border-color:var(--Bbdr);background:var(--Bbg)}
+.ht.V{color:var(--V);border-color:var(--Vbdr);background:var(--Vbg)}
+.ht-n{font-size:13px;font-weight:800}
+.hr{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.live{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid}
+.live.on{color:var(--pos);border-color:rgba(45,224,138,.3);background:rgba(45,224,138,.06)}
+.live.off{color:var(--t3);border-color:var(--border)}
+.live .ld{width:6px;height:6px;border-radius:50%}
+.live.on .ld{background:var(--pos);animation:pdot 1.4s infinite}
+.live.off .ld{background:var(--t3)}
+.btn{height:34px;padding:0 15px;border-radius:var(--r);font-family:var(--sans);
+  font-size:11px;font-weight:700;letter-spacing:.03em;border:1px solid;
+  display:flex;align-items:center;gap:5px;transition:all .12s}
+.btn-s{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-s:hover{background:#7d6af9}
+.btn-x{background:transparent;color:var(--neg);border-color:rgba(240,79,106,.3)}
+.btn-x:hover{background:rgba(240,79,106,.08)}
+.btn-ok{background:rgba(34,197,94,.1);color:var(--G);border-color:var(--Gbdr);
+  font-size:10px;height:28px;padding:0 10px}
+.btn-no{background:transparent;color:var(--t3);border-color:var(--border);
+  font-size:10px;height:28px;padding:0 10px}
+
+/* SCANBAR */
+.scanbar{height:2px;background:var(--border);overflow:hidden;position:relative}
+.scanbar.on::after{content:'';position:absolute;inset-block:0;width:25%;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:sweep 2s linear infinite}
+
+/* INTEL STRIP */
+.istrip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--s1);border-bottom:1px solid var(--border)}
+.ic{padding:10px 14px;border-right:1px solid var(--border);min-width:0}
+.ic:last-child{border:none}
+.icl{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);
+  display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.icd{width:5px;height:5px;border-radius:50%;background:var(--t3)}
+.icd.on{background:var(--pos);animation:pdot 1s infinite}
+.icv{font-size:20px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.ics{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* TABS */
+.dtabs{display:none;background:var(--s1);border-bottom:1px solid var(--border);overflow-x:auto}
+.dtabs::-webkit-scrollbar{display:none}
+@media(min-width:768px){.dtabs{display:flex}}
+.dtab{padding:11px 17px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--t3);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;
+  border-right:1px solid var(--border);flex-shrink:0;transition:all .12s}
+.dtab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--acdim)}
+.dtab:hover:not(.active){color:var(--t1);background:var(--s2)}
+.dtab.Ttab.active{color:var(--G);border-bottom-color:var(--G);background:var(--Gbg)}
+.dtab.Ltab.active{color:var(--V);border-bottom-color:var(--V);background:var(--Vbg)}
+
+/* APP SHELL */
+.app{display:flex;min-height:calc(100dvh - 54px - 2px - 40px - 37px);
+  padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+@media(min-width:768px){.app{padding-bottom:0}}
+
+/* SIDEBAR */
+.sidebar{display:none;width:var(--sw);flex-shrink:0;border-right:1px solid var(--border);
+  background:var(--s1);overflow-y:auto}
+@media(min-width:768px){.sidebar{display:block}}
+.sb-s{padding:13px 15px;border-bottom:1px solid var(--border)}
+.sb-h{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:9px}
+.sb-r{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+.sb-k{font-size:11px;color:var(--t2)}
+.sb-v{font-size:11px;font-weight:700;text-align:right}
+.sbt{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;
+  border-radius:var(--r-sm);margin-bottom:5px;border:1px solid}
+.sbt:last-child{margin-bottom:0}
+.sbt.G{background:var(--Gbg);border-color:var(--Gbdr)}
+.sbt.B{background:var(--Bbg);border-color:var(--Bbdr)}
+.sbt.V{background:var(--Vbg);border-color:var(--Vbdr)}
+.sbtl{display:flex;flex-direction:column;gap:2px}
+.sbtn{font-size:10px;font-weight:800}
+.sbtn.G{color:var(--G)}.sbtn.B{color:var(--B)}.sbtn.V{color:var(--V)}
+.sbtd{font-size:9px;color:var(--t3)}
+.sbtn2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.sbtn2.G{color:var(--G)}.sbtn2.B{color:var(--B)}.sbtn2.V{color:var(--V)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;min-width:0}
+.panel{display:none;padding:16px;animation:fin .18s ease}
+.panel.active{display:block}
+.sh{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);
+  margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sh::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* SCORE GRID */
+.sgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.sgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;transition:border-color .18s,transform .12s}
+.sc:hover{border-color:var(--border2);transform:translateY(-1px)}
+.scband{height:3px}
+.scband.G{background:var(--G);box-shadow:0 1px 8px var(--Gglow)}
+.scband.B{background:var(--B)}
+.scband.V{background:var(--V);box-shadow:0 1px 8px var(--Vglow)}
+.scband.none{background:var(--accent)}
+.scb{padding:14px}
+.sctop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.sctick{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--sky);margin-bottom:4px}
+.sctags{display:flex;gap:4px;flex-wrap:wrap}
+.tbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;
+  font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border:1px solid}
+.tbadge.G{color:var(--G);border-color:var(--Gbdr);background:var(--Gbg)}
+.tbadge.B{color:var(--B);border-color:var(--Bbdr);background:var(--Bbg)}
+.tbadge.V{color:var(--V);border-color:var(--Vbdr);background:var(--Vbg)}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:8px;font-weight:700;
+  letter-spacing:.04em;text-transform:uppercase;border:1px solid}
+.b-strong_buy{color:var(--accent);border-color:rgba(110,87,248,.3);background:var(--acdim)}
+.b-buy{color:var(--sky);border-color:rgba(91,164,245,.25);background:rgba(91,164,245,.07)}
+.b-watch{color:var(--warn);border-color:rgba(245,166,35,.25);background:rgba(245,166,35,.07)}
+.bcat{color:var(--t2);border-color:var(--border);background:var(--s3)}
+.b-geo{color:var(--neg);border-color:rgba(240,79,106,.25);background:rgba(240,79,106,.07)}
+.b-eco{color:var(--warn);border-color:rgba(245,166,35,.25);background:rgba(245,166,35,.07)}
+.b-reg{color:var(--lilac);border-color:rgba(192,132,252,.25);background:rgba(192,132,252,.07)}
+.b-pol{color:var(--sky);border-color:rgba(91,164,245,.25);background:rgba(91,164,245,.07)}
+.b-neg{color:var(--teal);border-color:rgba(45,212,191,.25);background:rgba(45,212,191,.07)}
+.sc-sn{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.sc-sl{font-size:8px;color:var(--t3);margin-top:2px;font-weight:600;letter-spacing:.06em}
+.sctit{font-size:12px;font-weight:400;color:var(--t1);line-height:1.5;margin-bottom:10px}
+.cbars{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.cbr{display:flex;align-items:center;gap:7px}
+.cbl{font-size:8px;color:var(--t3);width:58px;flex-shrink:0;text-align:right;text-transform:uppercase;letter-spacing:.04em}
+.cbt{flex:1;height:3px;background:var(--s3);border-radius:2px;overflow:hidden}
+.cbf{height:100%;border-radius:2px;transition:width .4s ease}
+.cbv{font-size:10px;font-weight:700;width:30px;flex-shrink:0;text-align:right}
+.scft{display:flex;justify-content:space-between;align-items:center;
+  padding-top:9px;border-top:1px solid var(--border);margin-top:8px;font-size:11px}
+.apill{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:var(--r-sm);
+  background:var(--acdim);border:1px solid rgba(110,87,248,.2);
+  font-size:10px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.ctag{font-size:9px;color:var(--warn);margin-bottom:4px;font-weight:600}
+.sigs{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.sig{font-size:10px;color:var(--t2);padding:2px 0;border-bottom:1px solid var(--sep);line-height:1.45}
+.sig:last-child{border:none}
+.sig.claude{color:var(--teal)}.sig.arb{color:var(--accent)}.sig.casc{color:var(--warn)}
+.sig.news{color:var(--sky)}.sig.G{color:var(--G)}.sig.V{color:var(--V)}
+
+/* TIERS PANEL */
+.tgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.tgrid{grid-template-columns:repeat(3,1fr)}}
+.tc{border-radius:var(--r-lg);padding:20px;border:1px solid;position:relative;overflow:hidden}
+.tc::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 100% 80% at 50% 0%,var(--tcg) 0%,transparent 70%);opacity:.4}
+.tc.G{background:var(--Gbg);border-color:var(--Gbdr);--tcg:var(--Gglow);animation:tglow 4s ease infinite}
+.tc.B{background:var(--Bbg);border-color:var(--Bbdr);--tcg:rgba(212,169,106,.2)}
+.tc.V{background:var(--Vbg);border-color:var(--Vbdr);--tcg:var(--Vglow);animation:vglow 4s ease infinite}
+.tce{font-size:28px;margin-bottom:10px;display:block}
+.tcn{font-size:15px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+.tcn.G{color:var(--G)}.tcn.B{color:var(--B)}.tcn.V{color:var(--V)}
+.tcd{font-size:11px;color:var(--t2);line-height:1.55;margin-bottom:16px}
+.tcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tcst{background:rgba(0,0,0,.25);border-radius:var(--r-sm);padding:10px}
+.tcsk{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.tcsv{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.tcsv.G{color:var(--G)}.tcsv.B{color:var(--B)}.tcsv.V{color:var(--V)}
+.tptable{width:100%;border-collapse:collapse;margin-top:16px}
+.tptable th{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--t3);padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.tptable td{padding:9px 10px;border-bottom:1px solid var(--sep);font-size:12px}
+.tptable tr:last-child td{border:none}
+.tptable tr:hover td{background:var(--card2)}
+
+/* LEARNING PANEL */
+.lsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.lsc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.lsn{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.lsl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-top:4px}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;margin-bottom:8px;transition:border-color .15s}
+.pc:hover{border-color:var(--border2)}
+.pc.high{border-left:3px solid var(--neg)}
+.pc.medium{border-left:3px solid var(--warn)}
+.pc.low{border-left:3px solid var(--pos)}
+.pc.applied{opacity:.6}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.pparam{font-size:11px;font-weight:700;color:var(--sky);font-family:var(--mono)}
+.pimp{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:20px;flex-shrink:0}
+.pimp.high{color:var(--neg);background:rgba(240,79,106,.1);border:1px solid rgba(240,79,106,.25)}
+.pimp.medium{color:var(--warn);background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.25)}
+.pimp.low{color:var(--pos);background:rgba(45,224,138,.08);border:1px solid rgba(45,224,138,.2)}
+.pimp.applied{color:var(--t3);background:var(--s3);border:1px solid var(--border)}
+.pch{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pold{font-size:13px;color:var(--t2);font-family:var(--mono)}
+.parr{color:var(--t3);font-size:14px}
+.pnew{font-size:13px;font-weight:700;font-family:var(--mono)}
+.prat{font-size:11px;color:var(--t2);line-height:1.55;margin-bottom:10px}
+.pmeta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pcbar{display:flex;align-items:center;gap:7px;flex:1}
+.pct{flex:1;max-width:80px;height:3px;background:var(--s3);border-radius:2px;overflow:hidden}
+.pcf{height:100%;border-radius:2px;background:var(--accent)}
+.pcl{font-size:10px;color:var(--t2);font-weight:600}
+.pac{display:flex;gap:6px}
+.fpgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:480px){.fpgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:780px){.fpgrid{grid-template-columns:repeat(4,1fr)}}
+.fpc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.fpname{font-size:11px;font-weight:700;color:var(--t1);margin-bottom:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpwr{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.fpn{font-size:9px;color:var(--t3);margin-top:2px}
+.fpbar{height:2px;background:var(--s3);border-radius:2px;margin-top:8px;overflow:hidden}
+.fpbf{height:100%;border-radius:2px}
+
+/* LIST CARDS */
+.lcs{display:flex;flex-direction:column;gap:8px}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;
+  gap:12px;transition:border-color .15s}
+.lc:hover{border-color:var(--border2)}
+.lc.G{border-left:3px solid var(--G)}.lc.B{border-left:3px solid var(--B)}.lc.V{border-left:3px solid var(--V)}
+.lctick{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--sky);margin-bottom:3px}
+.lctit{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.lcmeta{font-size:10px;color:var(--t3);margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lcp{font-size:16px;font-weight:800;text-align:right;letter-spacing:-.02em}
+.lcl{font-size:9px;color:var(--t3);text-align:right;margin-top:2px}
+
+/* EXITS */
+.exc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:8px}
+.exc.take_profit{border-left:3px solid var(--pos)}
+.exc.stop_loss{border-left:3px solid var(--neg)}
+.exc.time_exit{border-left:3px solid var(--warn)}
+.ext{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.ext.take_profit{color:var(--pos)}.ext.stop_loss{color:var(--neg)}.ext.time_exit{color:var(--warn)}
+
+/* BRIEF */
+.briefwrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:12px}
+.brieftxt{font-size:13px;color:var(--t1);line-height:1.7}
+.regime{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;
+  font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.regime-risk_on{color:var(--pos);border:1px solid rgba(45,224,138,.3);background:rgba(45,224,138,.07)}
+.regime-risk_off{color:var(--neg);border:1px solid rgba(240,79,106,.3);background:rgba(240,79,106,.07)}
+.regime-uncertain{color:var(--warn);border:1px solid rgba(245,166,35,.3);background:rgba(245,166,35,.07)}
+.bi{background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 13px;margin-bottom:6px}
+.bitick{font-size:11px;font-weight:800;color:var(--sky);margin-bottom:3px}
+.bibody{font-size:11px;color:var(--t2);line-height:1.5}
+
+/* CALIBRATION */
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:480px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.cm{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:7px 0}
+.cm.under{color:var(--pos)}.cm.over{color:var(--neg)}.cm.fair{color:var(--t3)}
+
+/* ARB */
+.ac{background:var(--acdim);border:1px solid rgba(110,87,248,.18);border-radius:var(--r);
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.asp{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:-.03em}
+
+/* GRAPH */
+.ge{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--s2);
+  border-radius:var(--r-sm);margin-bottom:4px;border:1px solid var(--border);font-size:11px}
+
+/* LOG */
+.ll{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--sep);font-size:11px;line-height:1.5}
+.lt2{color:var(--t3);flex-shrink:0;width:64px;font-family:var(--mono)}
+.lm{color:var(--t2)}
+.lm.news{color:var(--sky)}.lm.trade{color:var(--pos)}.lm.G{color:var(--G)}
+.lm.V{color:var(--V)}.lm.learn{color:var(--lilac)}.lm.warn{color:var(--warn)}.lm.err{color:var(--neg)}
+
+/* HISTORY TABLE */
+.ht2{width:100%;border-collapse:collapse}
+.ht2 th{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--t3);padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.ht2 td{padding:9px 10px;border-bottom:1px solid var(--sep);font-size:12px}
+.ht2 tr:last-child td{border:none}
+.ht2 tr:hover td{background:var(--card2)}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(8,7,16,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:768px){.bnav{display:none}}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:7px 2px;gap:3px;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--t3);cursor:pointer;transition:color .12s;min-height:var(--tap);border:none;background:none}
+.bn.active{color:var(--accent)}
+.bn.active[data-p="tiers"]{color:var(--G)}
+.bn.active[data-p="learn"]{color:var(--V)}
+.bn svg{width:17px;height:17px;stroke-width:1.8}
+
+/* UTIL */
+.empty{text-align:center;padding:52px 16px;color:var(--t3);font-size:12px}
+.cp{color:var(--pos)}.cn{color:var(--neg)}.cw{color:var(--warn)}
+.csky{color:var(--sky)}.cacc{color:var(--accent)}.clil{color:var(--lilac)}
+.cG{color:var(--G)}.cB{color:var(--B)}.cV{color:var(--V)}.cm2{color:var(--t3)}
+.fw8{font-weight:800}.mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="z1">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="lw">Ed</span><span class="la">ge</span>
+    <span class="lt">Tail Risk v6</span>
+  </div>
+  <div class="hmet">
+    <div class="hm"><div class="hm-v cp" id="hBal">—</div><div class="hm-l">Balance</div></div>
+    <div class="hm xh"><div class="hm-v cw" id="hPos">—</div><div class="hm-l">Open</div></div>
+    <div class="hm"><div class="hm-v" id="hPnl">—</div><div class="hm-l">P&amp;L</div></div>
+    <div class="hm xh"><div class="hm-v clil" id="hWin">—</div><div class="hm-l">Win Rate</div></div>
+  </div>
+  <div class="htiers">
+    <div class="ht G"><span class="ht-n" id="htG">0</span>🟢</div>
+    <div class="ht B"><span class="ht-n" id="htB">0</span>🟤</div>
+    <div class="ht V"><span class="ht-n" id="htV">0</span>🟣</div>
+  </div>
+  <div class="hr">
+    <div class="live off" id="liveBadge"><div class="ld"></div><span id="liveLabel">Offline</span></div>
+    <button class="btn btn-s" id="startBtn" onclick="startBot()">▶ Start</button>
+    <button class="btn btn-x" id="stopBtn"  onclick="stopBot()" style="display:none">■ Stop</button>
+  </div>
+</header>
+
+<div class="scanbar" id="scanBar"></div>
+
+<!-- INTEL STRIP -->
+<div class="istrip">
+  <div class="ic"><div class="icl"><div class="icd" id="dotNews"></div>News</div>
+    <div class="icv csky" id="iNews">0</div><div class="ics" id="iNewsSub">signals</div></div>
+  <div class="ic"><div class="icl"><div class="icd" id="dotGraph"></div>Graph</div>
+    <div class="icv" style="color:var(--teal)" id="iGraph">0</div><div class="ics" id="iGraphSub">edges</div></div>
+  <div class="ic"><div class="icl"><div class="icd" id="dotPoly"></div>Arbs</div>
+    <div class="icv cacc" id="iArbs">0</div><div class="ics">cross-market</div></div>
+  <div class="ic"><div class="icl"><div class="icd" id="dotLearn"></div>Learning</div>
+    <div class="icv cV" id="iLearn">0</div><div class="ics" id="iLearnSub">proposals</div></div>
+</div>
+
+<!-- DESKTOP TABS -->
+<div class="dtabs">
+  <div class="dtab active"  onclick="show('rank')">Rankings</div>
+  <div class="dtab Ttab"    onclick="show('tiers')">🟢 Tiers</div>
+  <div class="dtab Ltab"    onclick="show('learn')">🧠 Learning</div>
+  <div class="dtab"         onclick="show('brief')">Brief</div>
+  <div class="dtab"         onclick="show('exits')">Exits</div>
+  <div class="dtab"         onclick="show('positions')">Positions</div>
+  <div class="dtab"         onclick="show('history')">History</div>
+  <div class="dtab"         onclick="show('arbs')">Arbs</div>
+  <div class="dtab"         onclick="show('calib')">Calibration</div>
+  <div class="dtab"         onclick="show('graph')">Graph</div>
+  <div class="dtab"         onclick="show('log')">Log</div>
+</div>
+
+<!-- APP -->
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-s">
+      <div class="sb-h">Tier Portfolio</div>
+      <div class="sbt G"><div class="sbtl"><div class="sbtn G">🟢 Green</div><div class="sbtd">Auto wins · 2× size</div></div><div class="sbtn2 G" id="sbG">0</div></div>
+      <div class="sbt B"><div class="sbtl"><div class="sbtn B">🟤 Beige</div><div class="sbtd">Calibrated edge</div></div><div class="sbtn2 B" id="sbB">0</div></div>
+      <div class="sbt V"><div class="sbtl"><div class="sbtn V">🟣 Violet</div><div class="sbtd">High potential · ½ size</div></div><div class="sbtn2 V" id="sbV">0</div></div>
+    </div>
+    <div class="sb-s">
+      <div class="sb-h">Portfolio</div>
+      <div class="sb-r"><span class="sb-k">Balance</span><span class="sb-v cp" id="sbBal">—</span></div>
+      <div class="sb-r"><span class="sb-k">Deployed</span><span class="sb-v" id="sbDep">—</span></div>
+      <div class="sb-r"><span class="sb-k">Reserve</span><span class="sb-v cm2" id="sbRes">—</span></div>
+      <div class="sb-r"><span class="sb-k">Open Pos</span><span class="sb-v cw" id="sbPos">—</span></div>
+    </div>
+    <div class="sb-s">
+      <div class="sb-h">Performance</div>
+      <div class="sb-r"><span class="sb-k">Total P&amp;L</span><span class="sb-v" id="sbPnl">—</span></div>
+      <div class="sb-r"><span class="sb-k">Trades</span><span class="sb-v" id="sbTrades">—</span></div>
+      <div class="sb-r"><span class="sb-k">Win Rate</span><span class="sb-v clil" id="sbWin">—</span></div>
+    </div>
+    <div class="sb-s">
+      <div class="sb-h">Intelligence</div>
+      <div class="sb-r"><span class="sb-k">News Signals</span><span class="sb-v csky" id="sbNews">—</span></div>
+      <div class="sb-r"><span class="sb-k">Graph Edges</span><span class="sb-v" style="color:var(--teal)" id="sbEdges">—</span></div>
+      <div class="sb-r"><span class="sb-k">Arbs Found</span><span class="sb-v cacc" id="sbArbs">—</span></div>
+      <div class="sb-r"><span class="sb-k">Proposals</span><span class="sb-v cV" id="sbProps">—</span></div>
+    </div>
+    <div class="sb-s">
+      <div class="sb-h">Auto-Improvement</div>
+      <div class="sb-r"><span class="sb-k">Cycles Run</span><span class="sb-v" id="sbCycles">—</span></div>
+      <div class="sb-r"><span class="sb-k">Applied</span><span class="sb-v cp" id="sbApplied">—</span></div>
+      <div class="sb-r"><span class="sb-k">Patterns</span><span class="sb-v" id="sbPat">—</span></div>
+    </div>
+    <div class="sb-s">
+      <div class="sb-h">Session</div>
+      <div class="sb-r"><span class="sb-k">Scans</span><span class="sb-v" id="sbScans">0</span></div>
+      <div class="sb-r"><span class="sb-k">Markets</span><span class="sb-v" id="sbMkts">0</span></div>
+      <div class="sb-r"><span class="sb-k">Opps</span><span class="sb-v cacc" id="sbOpps">0</span></div>
+      <div class="sb-r"><span class="sb-k">Last Scan</span><span class="sb-v cm2" id="sbLast">—</span></div>
+    </div>
+    <div class="sb-s"><div class="sb-h">Errors</div><div id="sbErrors" style="font-size:10px;color:var(--t3)">None</div></div>
+  </aside>
+
+  <!-- MAIN PANELS -->
+  <div class="main">
+
+    <!-- RANKINGS -->
+    <div class="panel active" id="panel-rank">
+      <div class="sgrid" id="scoreGrid"><div class="empty">Start the bot to begin scanning markets</div></div>
+    </div>
+
+    <!-- TIERS -->
+    <div class="panel" id="panel-tiers">
+      <div class="tgrid" id="tierCards"></div>
+      <div style="margin-top:20px">
+        <div class="sh">Live Tier Performance</div>
+        <div style="overflow-x:auto">
+          <table class="tptable">
+            <thead><tr><th>Tier</th><th>Trades</th><th>Wins</th><th>Win %</th><th>Total P&L</th><th>Avg Hold</th></tr></thead>
+            <tbody id="tierPerfBody"><tr><td colspan="6" style="text-align:center;color:var(--t3);padding:20px">No closed positions yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNING -->
+    <div class="panel" id="panel-learn">
+      <div class="lsum">
+        <div class="lsc"><div class="lsn cV" id="lsPend">0</div><div class="lsl">Pending Proposals</div></div>
+        <div class="lsc"><div class="lsn cp" id="lsApp">0</div><div class="lsl">Auto-Applied</div></div>
+        <div class="lsc"><div class="lsn csky" id="lsCyc">0</div><div class="lsl">Cycles Run</div></div>
+      </div>
+      <div class="sh">Pending Proposals</div>
+      <div id="propList"><div class="empty">No pending proposals — run the bot to generate data</div></div>
+      <div class="sh" style="margin-top:20px">Pattern Fingerprints</div>
+      <div class="fpgrid" id="fpGrid"><div class="empty" style="grid-column:1/-1">Patterns build as positions resolve</div></div>
+      <div class="sh" style="margin-top:20px">Applied Improvements</div>
+      <div id="appList"><div class="empty">No improvements applied yet</div></div>
+    </div>
+
+    <!-- BRIEF -->
+    <div class="panel" id="panel-brief"><div id="briefContent"><div class="empty">Brief generated every 15 min after bot starts</div></div></div>
+
+    <!-- EXITS -->
+    <div class="panel" id="panel-exits"><div id="exitContent"><div class="empty">No actionable exit signals</div></div></div>
+
+    <!-- POSITIONS -->
+    <div class="panel" id="panel-positions"><div class="lcs" id="posCards"><div class="empty">No open positions</div></div></div>
+
+    <!-- HISTORY -->
+    <div class="panel" id="panel-history">
+      <div style="overflow-x:auto">
+        <table class="ht2">
+          <thead><tr><th>Ticker</th><th>Tier</th><th>Entry</th><th>Exit</th><th>P&L</th><th>Closed</th></tr></thead>
+          <tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:var(--t3);padding:20px">No closed positions</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ARBS -->
+    <div class="panel" id="panel-arbs"><div id="arbContent"><div class="empty">No cross-market arbs detected</div></div></div>
+
+    <!-- CALIBRATION -->
+    <div class="panel" id="panel-calib">
+      <p style="font-size:11px;color:var(--t2);margin-bottom:14px;line-height:1.55">Per-category calibration from resolved positions. Requires 5+ resolutions. The auto-improvement agent uses these to correct Claude's probability estimates.</p>
+      <div class="cgrid" id="calibGrid"><div class="empty">No calibration data yet</div></div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="panel" id="panel-graph">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" id="graphStats"></div>
+      <div class="sh">Active Edges</div>
+      <div id="graphEdges"><div class="empty">Edges build automatically as markets are scanned</div></div>
+    </div>
+
+    <!-- LOG -->
+    <div class="panel" id="panel-log"><div id="logContent"><div class="empty">Scan activity will appear here</div></div></div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="bn active" onclick="show('rank')" data-p="rank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-8"/></svg>Rank
+  </button>
+  <button class="bn" onclick="show('tiers')" data-p="tiers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Tiers
+  </button>
+  <button class="bn" onclick="show('learn')" data-p="learn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Learn
+  </button>
+  <button class="bn" onclick="show('positions')" data-p="positions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Pos
+  </button>
+  <button class="bn" onclick="show('log')" data-p="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>Log
+  </button>
+</nav>
+</div>
+<script>
+const API='http://localhost:5050';
+const PANELS=['rank','tiers','learn','brief','exits','positions','history','arbs','calib','graph','log'];
+const TDEFS={
+  G:{emoji:'🟢',name:'Green',cls:'G',desc:'Near-mathematical certainty. Intra-arb, deadline impossibilities, consensus σ>4.',size:'2.0×',stop:'-30%',hold:'14d'},
+  B:{emoji:'🟤',name:'Beige',cls:'B',desc:'Calibrated edge. Multi-signal confirmation — Claude estimate + news + arb.',size:'1.0×',stop:'-60%',hold:'30d'},
+  V:{emoji:'🟣',name:'Violet',cls:'V',desc:'High potential, elevated uncertainty. Hard time-box, tight stop, half Kelly.',size:'0.5×',stop:'-40%',hold:'10d'}
+};
+const CCOLORS={base_edge:'var(--accent)',cascade:'var(--warn)',arb:'var(--accent)',news:'var(--sky)',
+  calibration:'var(--lilac)',timing:'var(--sky)',event:'var(--warn)',specialist:'var(--G)',momentum:'var(--teal)'};
+
+function show(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===`panel-${n}`));
+  document.querySelectorAll('.dtab').forEach((t,i)=>t.classList.toggle('active',PANELS[i]===n));
+  document.querySelectorAll('.bn').forEach(b=>b.classList.toggle('active',b.dataset.p===n));
+}
+const f2=(n,d=2)=>n==null?'—':Number(n).toFixed(d);
+const fU=n=>n==null?'—':'$'+Number(n).toFixed(2);
+const fT=iso=>{if(!iso)return'—';const d=new Date(iso);return d.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+const fD=iso=>{if(!iso)return'—';return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const pC=n=>n>=0?'var(--pos)':'var(--neg)';
+const pS=n=>(n>=0?'+':'')+fU(n);
+const sC=s=>s>=7?'var(--pos)':s>=4?'var(--accent)':s>=2?'var(--warn)':'var(--t3)';
+const eC=r=>r>=3?'var(--pos)':r>=2?'var(--warn)':'var(--t2)';
+const tc=t=>({green:'G',beige:'B',violet:'V'}[(t||'beige').toLowerCase()]||'B');
+function catBadge(c){
+  const m={geopolitical_cascade:'b-geo',economic_shock:'b-eco',scientific_regulatory:'b-reg',
+    political_wildcard:'b-pol',neglected_binary:'b-neg'};
+  return`<span class="badge ${m[c]||'bcat'}">${(c||'?').replace(/_/g,' ')}</span>`;
+}
+function sigCls(s=''){
+  if(s.includes('🟢')||s.includes('GREEN'))return'G';
+  if(s.includes('🟣')||s.includes('VIOLET'))return'V';
+  if(s.startsWith('[Claude]'))return'claude';
+  if(s.startsWith('CROSS'))return'arb';
+  if(s.includes('CASCADE'))return'casc';
+  if(s.includes('news'))return'news';
+  return'';
+}
+
+function updateHeader(s){
+  const run=s.status==='running';
+  document.getElementById('liveBadge').className='live '+(run?'on':'off');
+  document.getElementById('liveLabel').textContent=run?'Live':'Offline';
+  document.getElementById('startBtn').style.display=run?'none':'';
+  document.getElementById('stopBtn').style.display=run?'':'none';
+  document.getElementById('scanBar').className='scanbar'+(run?' on':'');
+  ['dotNews','dotGraph','dotPoly','dotLearn'].forEach(id=>{const e=document.getElementById(id);if(e)e.className='icd'+(run?' on':'')});
+  const bal=s.balance||0,pnl=s.pnl||{},pt=pnl.total||0;
+  const wr=pnl.trades>0?Math.round((pnl.wins||0)/(pnl.trades||1)*100):0;
+  document.getElementById('hBal').textContent=fU(bal);
+  document.getElementById('hPos').textContent=(s.open_positions||[]).length;
+  const pe=document.getElementById('hPnl');pe.textContent=pS(pt);pe.className='hm-v '+(pt>=0?'cp':'cn');
+  document.getElementById('hWin').textContent=wr+'%';
+  const pos=s.open_positions||[],tc2={G:0,B:0,V:0};
+  pos.forEach(p=>{const t=tc(p.tier);if(tc2[t]!==undefined)tc2[t]++});
+  document.getElementById('htG').textContent=tc2.G;
+  document.getElementById('htB').textContent=tc2.B;
+  document.getElementById('htV').textContent=tc2.V;
+}
+
+function updateSidebar(s){
+  const pnl=s.pnl||{},intel=s.intelligence||{};
+  const ns=intel.news_stats||{},gs=intel.graph_summary||{};
+  const pt=pnl.total||0,wr=pnl.trades>0?Math.round((pnl.wins||0)/(pnl.trades||1)*100):0;
+  document.getElementById('sbBal').textContent=fU(s.balance||0);
+  document.getElementById('sbDep').textContent=fU(s.total_deployed);
+  document.getElementById('sbRes').textContent=fU((s.balance||0)*.1);
+  document.getElementById('sbPos').textContent=(s.open_positions||[]).length;
+  const pe=document.getElementById('sbPnl');pe.textContent=pS(pt);pe.className='sb-v '+(pt>=0?'cp':'cn');
+  document.getElementById('sbTrades').textContent=pnl.trades||0;
+  document.getElementById('sbWin').textContent=wr+'%';
+  document.getElementById('sbNews').textContent=(ns.signals||0)+' sigs';
+  document.getElementById('sbEdges').textContent=gs.edges||0;
+  document.getElementById('sbArbs').textContent=(intel.arb_opportunities||[]).length;
+  document.getElementById('sbScans').textContent=s.scan_count||0;
+  document.getElementById('sbMkts').textContent=s.markets_scanned||0;
+  document.getElementById('sbOpps').textContent=s.opportunities_found||0;
+  document.getElementById('sbLast').textContent=fT(s.last_scan);
+  document.getElementById('iNews').textContent=ns.signals||0;
+  document.getElementById('iNewsSub').textContent=(ns.new||0)+' new';
+  document.getElementById('iGraph').textContent=gs.edges||0;
+  document.getElementById('iGraphSub').textContent=(gs.nodes||0)+' nodes';
+  document.getElementById('iArbs').textContent=(intel.arb_opportunities||[]).length;
+  const pos=s.open_positions||[],tc2={G:0,B:0,V:0};
+  pos.forEach(p=>{const t=tc(p.tier);if(tc2[t]!==undefined)tc2[t]++});
+  document.getElementById('sbG').textContent=tc2.G;
+  document.getElementById('sbB').textContent=tc2.B;
+  document.getElementById('sbV').textContent=tc2.V;
+  const errs=s.errors||[];const ee=document.getElementById('sbErrors');
+  if(!errs.length){ee.textContent='None';ee.style.color='var(--t3)'}
+  else{ee.style.color='var(--neg)';ee.innerHTML=errs.slice(0,3).map(e=>`<div style="margin-bottom:3px">${fT(e.time)}: ${e.msg}</div>`).join('')}
+}
+
+function updateScores(scores){
+  const grid=document.getElementById('scoreGrid');
+  if(!scores||!scores.length){grid.innerHTML='<div class="empty">No qualifying markets in current scan</div>';return}
+  grid.innerHTML=scores.map(sc=>{
+    const t=tc(sc.tier||'beige'),def=TDEFS[t]||TDEFS.B;
+    const entries=Object.entries(sc.components||{});
+    const maxV=Math.max(...entries.map(([,v])=>Math.abs(v)),1);
+    const bars=entries.map(([k,v])=>{
+      const pct=Math.min(Math.abs(v)/maxV*100,100),col=v>0?(CCOLORS[k]||'var(--accent)'):'var(--neg)';
+      return`<div class="cbr"><div class="cbl">${k.replace(/_/g,' ')}</div>
+        <div class="cbt"><div class="cbf" style="width:${pct}%;background:${col}"></div></div>
+        <div class="cbv" style="color:${col}">${v>0?'+':''}${f2(v,1)}</div></div>`;
+    }).join('');
+    return`<div class="sc"><div class="scband ${t}"></div><div class="scb">
+      <div class="sctop">
+        <div><div class="sctick">${sc.ticker}</div>
+          <div class="sctags"><span class="tbadge ${t}">${def.emoji} ${def.name}</span>
+            ${catBadge(sc.edge_category)}<span class="badge b-${sc.action}">${(sc.action||'').replace('_',' ')}</span></div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:8px">
+          <div class="sc-sn" style="color:${sC(sc.total_score)}">${f2(sc.total_score,1)}</div>
+          <div class="sc-sl">/ 10 score</div></div>
+      </div>
+      <div class="sctit">${sc.title||'—'}</div>
+      <div class="cbars">${bars}</div>
+      ${sc.arb_spread>0?`<div class="apill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>ARB +${f2(sc.arb_spread,1)}¢ vs Polymarket</div>`:''}
+      ${sc.cascade_path?`<div class="ctag">↯ CASCADE: ${sc.cascade_path}</div>`:''}
+      <div class="sigs">${(sc.signals||[]).slice(0,3).map(sg=>`<div class="sig ${sigCls(sg)}">${sg}</div>`).join('')}</div>
+      <div class="scft"><span>${sc.yes_ask_cents||'—'}¢ ask &nbsp;·&nbsp; <span style="color:${eC(sc.edge_ratio)}">${f2(sc.edge_ratio)}×</span></span>
+        <span class="fw8">${fU(sc.recommended_usd)}</span></div>
+    </div></div>`;
+  }).join('');
+}
+
+function renderTierCards(perf){
+  const pm={};(perf||[]).forEach(t=>{pm[t.tier]=t});
+  document.getElementById('tierCards').innerHTML=Object.entries(TDEFS).map(([k,def])=>{
+    const p=pm[({G:'green',B:'beige',V:'violet'}[k])]||{total_trades:0,wins:0,total_pnl:0};
+    const wr=p.total_trades>0?Math.round(p.wins/p.total_trades*100):0;
+    return`<div class="tc ${def.cls}"><span class="tce">${def.emoji}</span>
+      <div class="tcn ${def.cls}">${def.name}</div><div class="tcd">${def.desc}</div>
+      <div class="tcs">
+        <div class="tcst"><div class="tcsk">Size</div><div class="tcsv ${def.cls}">${def.size}</div></div>
+        <div class="tcst"><div class="tcsk">Stop</div><div class="tcsv ${def.cls}">${def.stop}</div></div>
+        <div class="tcst"><div class="tcsk">Max Hold</div><div class="tcsv ${def.cls}">${def.hold}</div></div>
+        <div class="tcst"><div class="tcsk">Win Rate</div><div class="tcsv ${def.cls}">${p.total_trades>0?wr+'%':'—'}</div></div>
+        <div class="tcst"><div class="tcsk">Trades</div><div class="tcsv ${def.cls}">${p.total_trades||0}</div></div>
+        <div class="tcst"><div class="tcsk">P&L</div><div class="tcsv" style="color:${pC(p.total_pnl||0)}">${pS(p.total_pnl||0)}</div></div>
+      </div></div>`;
+  }).join('');
+}
+
+function updateTierTable(perf){
+  const tb=document.getElementById('tierPerfBody');
+  if(!perf||!perf.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:20px">No closed positions yet</td></tr>';return}
+  tb.innerHTML=perf.map(t=>{
+    const k={green:'G',beige:'B',violet:'V'}[t.tier]||'B',def=TDEFS[k]||TDEFS.B;
+    const wr=t.total_trades>0?Math.round(t.wins/t.total_trades*100):0,pnl=t.total_pnl||0;
+    return`<tr><td><span class="tbadge ${k}">${def.emoji} ${def.name}</span></td>
+      <td>${t.total_trades||0}</td><td>${t.wins||0}</td>
+      <td style="color:${wr>=5?'var(--pos)':'var(--t2)'}">${wr}%</td>
+      <td style="color:${pC(pnl)};font-weight:800">${pS(pnl)}</td>
+      <td style="color:var(--t2)">${t.avg_hold_days?f2(t.avg_hold_days,1)+'d':'—'}</td></tr>`;
+  }).join('');
+}
+
+function updateLearning(data){
+  if(!data)return;
+  const pend=data.pending_proposals||[],app=data.applied_proposals||[],cyc=data.cycles||[],pat=data.top_patterns||[],perf=data.tier_performance||[];
+  document.getElementById('lsPend').textContent=pend.length;
+  document.getElementById('lsApp').textContent=app.length;
+  document.getElementById('lsCyc').textContent=cyc.length;
+  document.getElementById('sbProps').textContent=pend.length;
+  document.getElementById('sbCycles').textContent=cyc.length;
+  document.getElementById('sbApplied').textContent=app.length;
+  document.getElementById('sbPat').textContent=pat.length;
+  document.getElementById('iLearn').textContent=pend.length;
+  document.getElementById('iLearnSub').textContent=app.length+' applied';
+
+  const pEl=document.getElementById('propList');
+  if(!pend.length){pEl.innerHTML='<div class="empty">No pending proposals — run the bot to generate data</div>'}
+  else{pEl.innerHTML=pend.map(p=>`<div class="pc ${p.impact||'medium'}">
+    <div class="ptop"><span class="pparam">${p.param_path}</span><span class="pimp ${p.impact||'medium'}">${p.impact||'medium'}</span></div>
+    <div class="pch"><span class="pold">${p.old_value}</span><span class="parr">→</span><span class="pnew" style="color:var(--pos)">${p.new_value}</span></div>
+    <div class="prat">${p.rationale}</div>
+    <div class="pmeta">
+      <div class="pcbar"><div class="pct"><div class="pcf" style="width:${(p.confidence||0)*100}%"></div></div>
+        <span class="pcl">${Math.round((p.confidence||0)*100)}% conf · n=${p.supporting_n}</span></div>
+      <div class="pac"><button class="btn btn-ok" onclick="approveP(${p.id})">✓ Apply</button>
+        <button class="btn btn-no" onclick="rejectP(${p.id})">✕</button></div>
+    </div></div>`).join('')}
+
+  const fpEl=document.getElementById('fpGrid');
+  if(!pat.length){fpEl.innerHTML='<div class="empty" style="grid-column:1/-1">Patterns build as positions resolve</div>'}
+  else{fpEl.innerHTML=pat.map(p=>{
+    const tot=p.win_count+p.loss_count,wr=tot>0?p.win_count/tot:0;
+    const col=wr>=.08?'var(--pos)':wr>=.04?'var(--warn)':'var(--neg)';
+    return`<div class="fpc"><div class="fpname" title="${p.description}">${p.description}</div>
+      <div class="fpwr" style="color:${col}">${Math.round(wr*100)}%</div>
+      <div class="fpn">${tot} trades · ${p.win_count}W/${p.loss_count}L</div>
+      <div class="fpbar"><div class="fpbf" style="width:${wr*100}%;background:${col}"></div></div></div>`;
+  }).join('')}
+
+  const aEl=document.getElementById('appList');
+  if(!app.length){aEl.innerHTML='<div class="empty">No improvements applied yet</div>'}
+  else{aEl.innerHTML=app.slice(0,8).map(p=>`<div class="pc applied low">
+    <div class="ptop"><span class="pparam">${p.param_path}</span><span class="pimp applied">applied</span></div>
+    <div class="pch"><span class="pold">${p.old_value}</span><span class="parr">→</span><span class="pnew" style="color:var(--pos)">${p.new_value}</span></div>
+    <div style="font-size:10px;color:var(--t3)">${fD(p.applied_at)}</div></div>`).join('')}
+
+  renderTierCards(perf);
+  updateTierTable(perf);
+}
+
+function updateBrief(b){
+  const el=document.getElementById('briefContent');
+  if(!b){el.innerHTML='<div class="empty">Brief generated every 15 min after bot starts</div>';return}
+  el.innerHTML=`<div class="briefwrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)">Intelligence Brief</div>
+      ${b.market_regime?`<span class="regime regime-${b.market_regime}">${b.market_regime.replace('_',' ')}</span>`:''}
+    </div>
+    ${b.situation_summary?`<div class="brieftxt" style="margin-bottom:16px">${b.situation_summary}</div>`:''}
+    ${(b.top_mispriced||[]).length?`<div style="margin-bottom:14px">
+      <div style="font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Top Mispriced</div>
+      ${b.top_mispriced.map(m=>`<div class="bi"><div class="bitick">${m.ticker}</div><div class="bibody">${m.reasoning||''}</div></div>`).join('')}</div>`:''}
+    ${(b.scenarios||[]).length?`<div><div style="font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Scenarios</div>
+      ${b.scenarios.map(sc=>`<div class="bi"><div class="bibody">${sc}</div></div>`).join('')}</div>`:''}
+  </div>`;
+}
+
+function updateExits(sigs){
+  const el=document.getElementById('exitContent');
+  const act=(sigs||[]).filter(s=>s.action&&s.action!=='hold');
+  if(!act.length){el.innerHTML='<div class="empty">No actionable exit signals</div>';return}
+  el.innerHTML=act.map(s=>`<div class="exc ${s.action||''}">
+    <div><div class="ext ${s.action||''}">${(s.action||'').replace('_',' ')}</div>
+      <div style="font-size:14px;font-weight:800;margin-top:3px">${s.ticker}</div>
+      <div style="font-size:11px;color:var(--t2);margin-top:3px">${s.reason||''}</div></div>
+    <div style="text-align:right">
+      <div style="font-size:22px;font-weight:800;color:${pC(s.pnl_pct||0)}">${(s.pnl_pct||0)>=0?'+':''}${f2(s.pnl_pct)}%</div>
+      <div style="font-size:10px;color:var(--t3)">${s.entry_price||'—'}¢ → ${s.current_price||'—'}¢</div>
+    </div></div>`).join('');
+}
+
+function updatePositions(pos){
+  const el=document.getElementById('posCards');
+  if(!pos||!pos.length){el.innerHTML='<div class="empty">No open positions</div>';return}
+  el.innerHTML=pos.map(p=>{
+    const t=tc(p.tier||'beige'),def=TDEFS[t]||TDEFS.B;
+    return`<div class="lc ${t}">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+          <span class="lctick">${p.ticker}</span>
+          <span class="tbadge ${t}">${def.emoji} ${def.name}</span>
+        </div>
+        <div class="lctit">${p.title||'—'}</div>
+        <div class="lcmeta">${catBadge(p.edge_category)}<span>${p.count} contracts</span>
+          <span>${fU(p.usd_deployed)}</span><span style="color:var(--t3)">${fD(p.opened_at)}</span></div>
+      </div>
+      <div><div class="lcp csky">${p.entry_price_cents||'—'}¢</div>
+        <div class="lcl">entry</div>
+        <div style="font-size:11px;font-weight:700;text-align:right;margin-top:4px;color:${eC(p.edge_ratio)}">${f2(p.edge_ratio)}×</div>
+      </div></div>`;
+  }).join('');
+}
+
+function updateHistory(pos){
+  const closed=(pos||[]).filter(p=>p.status==='closed');
+  const tb=document.getElementById('histBody');
+  if(!closed.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:20px">No closed positions</td></tr>';return}
+  tb.innerHTML=closed.map(p=>{
+    const pnl=p.pnl_usd||0,t=tc(p.tier||'beige'),def=TDEFS[t]||TDEFS.B;
+    return`<tr><td class="csky fw8 mono" style="font-size:11px">${p.ticker}</td>
+      <td><span class="tbadge ${t}">${def.emoji} ${def.name}</span></td>
+      <td class="mono">${p.entry_price_cents||'—'}¢</td>
+      <td class="mono">${p.exit_price_cents||'—'}¢</td>
+      <td style="color:${pC(pnl)};font-weight:800">${pS(pnl)}</td>
+      <td style="color:var(--t3);font-size:11px">${fD(p.closed_at)}</td></tr>`;
+  }).join('');
+}
+
+function updateArbs(arbs){
+  const el=document.getElementById('arbContent');
+  if(!arbs||!arbs.length){el.innerHTML='<div class="empty">No cross-market arbs in last 6h</div>';return}
+  el.innerHTML=arbs.map(a=>`<div class="ac">
+    <div><div class="csky fw8" style="font-size:13px;margin-bottom:4px">${a.kalshi_ticker}</div>
+      <div style="font-size:11px;color:var(--t2)">Kalshi ${a.kalshi_price}¢ · Polymarket ${f2(a.poly_price,1)}¢</div>
+      <div style="font-size:9px;color:var(--t3);margin-top:3px">${fT(a.detected_at)}</div></div>
+    <div class="asp">+${f2(a.spread_cents,1)}¢</div></div>`).join('');
+}
+
+function updateCalib(calib){
+  const grid=document.getElementById('calibGrid');
+  if(!calib||!calib.length){grid.innerHTML='<div class="empty">No calibration data yet</div>';return}
+  grid.innerHTML=calib.map(c=>{
+    const m=c.calibration_multiplier||1,cls=m>1.2?'under':m<0.8?'over':'fair';
+    const lbl=m>1.2?'Underpricing':m<0.8?'Overpricing':'Fair';
+    return`<div class="cc">
+      <div style="font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)">${(c.category||'').replace(/_/g,' ')}</div>
+      <div class="cm ${cls}">${f2(m,2)}×</div>
+      <div style="font-size:10px;color:var(--t3);margin-bottom:8px">${lbl}</div>
+      <div style="font-size:11px;display:flex;flex-direction:column;gap:3px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--t3)">Markets</span><span>${c.total_markets||0}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--t3)">YES Rate</span><span class="cp">${f2(c.actual_yes_rate,1)}%</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--t3)">Avg Implied</span><span>${f2(c.avg_implied_prob,1)}¢</span></div>
+      </div></div>`;
+  }).join('');
+}
+
+function updateGraph(s){
+  const gs=(s.intelligence||{}).graph_summary||{},edges=s.graph_edges||[];
+  document.getElementById('graphStats').innerHTML=`
+    <span style="padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:700" style="color:var(--teal)">${gs.nodes||0} nodes</span>
+    <span style="padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:700" class="csky">${gs.edges||0} edges</span>
+    <span style="padding:5px 14px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:700" class="cw">${(s.recent_movements||[]).length} movements</span>`;
+  const eEl=document.getElementById('graphEdges');
+  if(!edges.length){eEl.innerHTML='<div class="empty">Edges build automatically</div>';return}
+  eEl.innerHTML=edges.map(e=>`<div class="ge">
+    <span class="csky fw8">${e.source}</span><span style="color:var(--t3)">→</span>
+    <span style="color:var(--warn);font-weight:700">${e.target}</span>
+    <span style="color:var(--t3);font-family:var(--mono);font-size:9px;margin-left:auto">w=${f2(e.weight,2)} · ${e.relationship||''}</span>
+  </div>`).join('');
+}
+
+function updateLog(logs){
+  const el=document.getElementById('logContent');
+  if(!logs||!logs.length){el.innerHTML='<div class="empty">Scan activity will appear here</div>';return}
+  el.innerHTML=logs.slice(0,120).map(l=>{
+    let cls='';const m=l.msg||'';
+    if(m.startsWith('[NEWS'))cls='news';
+    else if(m.includes('🟢')||m.includes('GREEN'))cls='G';
+    else if(m.includes('🟣')||m.includes('VIOLET'))cls='V';
+    else if(m.includes('🧠')||m.includes('Learning'))cls='learn';
+    else if(m.includes('trade')||m.includes('BUY'))cls='trade';
+    else if(m.includes('CASCADE'))cls='warn';
+    else if(m.startsWith('ERROR'))cls='err';
+    return`<div class="ll"><span class="lt2">${fT(l.time)}</span><span class="lm ${cls}">${m}</span></div>`;
+  }).join('');
+}
+
+async function startBot(){await fetch(`${API}/api/start`,{method:'POST'});poll()}
+async function stopBot(){await fetch(`${API}/api/stop`,{method:'POST'})}
+async function approveP(id){try{await fetch(`${API}/api/learning/approve/${id}`,{method:'POST'});await pollLearn()}catch(e){}}
+async function rejectP(id){try{await fetch(`${API}/api/learning/reject/${id}`,{method:'POST'});await pollLearn()}catch(e){}}
+
+async function poll(){
+  try{
+    const s=await fetch(`${API}/api/state`).then(r=>r.json());
+    updateHeader(s);updateSidebar(s);
+    updateScores(s.recent_scores||[]);
+    updateBrief((s.intelligence||{}).latest_brief||null);
+    updateExits(s.exit_signals||[]);
+    updatePositions(s.open_positions||[]);
+    updateHistory(s.all_positions||[]);
+    updateArbs((s.intelligence||{}).arb_opportunities||[]);
+    updateCalib((s.intelligence||{}).calibration||[]);
+    updateGraph(s);updateLog(s.scan_log||[]);
+  }catch(e){
+    document.getElementById('liveBadge').className='live off';
+    document.getElementById('liveLabel').textContent='Offline';
+  }
+}
+async function pollLearn(){
+  try{const d=await fetch(`${API}/api/learning`).then(r=>r.json());updateLearning(d)}catch(e){}
+}
+renderTierCards([]);
+setInterval(poll,5000);setInterval(pollLearn,15000);
+poll();pollLearn();
+</script>
+</body>
+</html>

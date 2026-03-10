@@ -1,0 +1,63 @@
+# Edge v6 — Configuration Template
+# Copy this to config.yaml and fill in your credentials
+
+kalshi:
+  api_key: "YOUR_KEY_ID_HERE"
+  api_secret: "YOUR_PRIVATE_KEY_HERE"
+  base_url: "https://trading-api.kalshi.com/trade-api/v2"
+
+anthropic:
+  api_key: ""  # Prefer: export ANTHROPIC_API_KEY=sk-ant-...
+  model: "claude-sonnet-4-20250514"
+
+funds:
+  total_bankroll: 1000
+  demo_mode: true        # Set false when ready to trade live
+  kelly_multiplier: 0.25
+  max_open_positions: 30
+  max_position_pct: 0.02
+  max_category_pct: 0.30
+  reserve_pct: 0.10
+
+scanner:
+  price_ceiling_cents: 3.0
+  price_floor_cents: 0.5
+  scan_interval_seconds: 300
+  no_side_scanning: true
+
+exits:
+  tier1_mult: 3.0
+  tier2_mult: 6.0
+  stop_loss_pct: -0.60
+  max_hold_days: 7
+
+execution:
+  min_ask_depth: 5
+  max_spread_cents: 2.0
+
+risk:
+  drawdown_breaker_pct: 0.15    # Pause entries if 7-day P&L < -15% of balance
+  drawdown_lookback_days: 7
+
+funds_extra:
+  max_new_per_scan: 5           # Max new positions opened per scan cycle
+
+analyst_brief_minutes: 15
+thesis_check_minutes: 30
+use_claude_scoring: true
+
+logging:
+  level: INFO
+  log_file: logs/bot.log
+
+alerts:
+  # Telegram push notifications (optional but recommended)
+  # Setup: create bot via @BotFather, get token + chat_id
+  telegram_token: ""           # "1234567890:ABCdef..."
+  telegram_chat_id: ""         # "123456789"
+  min_alert_tier: "green"      # "green" | "beige" | "violet" | "all"
+  #                              green = only GREEN entries + big exits
+  #                              all   = every trade entry and exit
+
+risk:
+  max_green_pct: 0.40          # GREEN positions ≤ 40% of open portfolio
